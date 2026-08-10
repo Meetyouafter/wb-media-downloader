@@ -17,7 +17,7 @@ const PhotoTile = memo(function PhotoTile({ photo, isSelected, onToggle }: Photo
   const label = `Фотография ${String(photo.index)}`
 
   return (
-    <Box sx={TILE_SX}>
+    <Box component="label" sx={TILE_SX}>
       <Box
         component="img"
         src={photo.previewUrl}
@@ -31,6 +31,7 @@ const PhotoTile = memo(function PhotoTile({ photo, isSelected, onToggle }: Photo
         onChange={() => {
           onToggle(photo.index)
         }}
+        disableRipple
         slotProps={{ input: { 'aria-label': label } }}
         sx={CHECKBOX_SX}
       />

@@ -1,4 +1,5 @@
 import { MAX_PHOTO_COUNT } from '../config'
+import { ProductNotFoundError } from '../model/errors'
 import type { Product } from '../model/types'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -25,8 +26,17 @@ function requireNumber(source: Record<string, unknown>, field: string): number {
   return value
 }
 
-/** Счётчик, из которого разворачивается список индексов фотографий. */
-function requireCount(source: Record<string, unknown>, field: string): number {
+/**
+ * Счётчик, из которого разворачивается список индексов фотографий.
+ *
+ * Поля может не быть вовсе — у карточки без фотографий WB его не присылает, поэтому
+ * отсутствие читается как ноль. А вот присланное «не число» — уже разъехавшаяся схема.
+ */
+function optionalCount(source: Record<string, unknown>, field: string): number {
+  if (source[field] === undefined) {
+    return 0
+  }
+
   const value = requireNumber(source, field)
 
   if (!Number.isInteger(value) || value < 0 || value > MAX_PHOTO_COUNT) {
@@ -55,6 +65,9 @@ function requireString(source: Record<string, unknown>, field: string): string {
  *
  * `media.has_video` в ответе присутствует, только когда видео есть: у карточки без видео поля
  * нет вовсе, поэтому отсутствие читается как «нет» (см. README).
+ *
+ * Пустой `media` (ни фотографий, ни видео) — то же самое, что отсутствующая карточка: скачивать
+ * нечего, и UI показывает это тем же сообщением, что и 404.
  */
 export function parseProductCard(response: unknown): Product {
   if (!isRecord(response)) {
@@ -63,10 +76,16 @@ export function parseProductCard(response: unknown): Product {
 
   const media = requireRecord(response, 'media')
   const selling = requireRecord(response, 'selling')
-  const photoCount = requireCount(media, 'photo_count')
+  const photoCount = optionalCount(media, 'photo_count')
+  const id = requireNumber(response, 'nm_id')
+  const hasVideo = media.has_video === true
+
+  if (photoCount === 0 && !hasVideo) {
+    throw new ProductNotFoundError(id)
+  }
 
   return {
-    id: requireNumber(response, 'nm_id'),
+    id,
     name: requireString(response, 'imt_name'),
     brand: requireString(selling, 'brand_name'),
     photoIndexes: Array.from({ length: photoCount }, (_, index) => index + 1),

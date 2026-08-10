@@ -1,14 +1,15 @@
 import { Button, Stack, TextField } from '@mui/material'
 import type { SubmitEvent } from 'react'
 import { FORM_SX } from '../config'
-import { useArticleInput } from '../model/useArticleInput'
+import type { UseArticleInputResult } from '../model/useArticleInput'
 
 interface ProductLookupFormProps {
+  input: UseArticleInputResult
   onSubmit: (article: number) => void
 }
 
-export function ProductLookupForm({ onSubmit }: ProductLookupFormProps) {
-  const { value, error, change, validate } = useArticleInput()
+export function ProductLookupForm({ input, onSubmit }: ProductLookupFormProps) {
+  const { value, error, change, validate } = input
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()

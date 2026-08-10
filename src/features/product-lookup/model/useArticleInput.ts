@@ -7,6 +7,7 @@ export interface UseArticleInputResult {
   error: string | null
   change: (value: string) => void
   validate: () => number | null
+  reset: () => void
 }
 
 /**
@@ -33,5 +34,10 @@ export function useArticleInput(): UseArticleInputResult {
     return result.article
   }, [value])
 
-  return { value, error, change, validate }
+  const reset = useCallback(() => {
+    setValue('')
+    setError(null)
+  }, [])
+
+  return { value, error, change, validate, reset }
 }
