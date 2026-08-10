@@ -1,0 +1,45 @@
+{
+    "products": [
+        {
+            "id": 604174156,
+            "root": 622786428,
+            "kindId": 0,
+            "brand": "СТ",
+            "brandId": 651257,
+            "siteBrandId": 0,
+            "colors": [],
+            "subjectId": 3455,
+            "subjectParentId": 786,
+            "name": "Почерк и личность",
+            "entity": "",
+            "matchId": 4760910,
+            "supplier": "БУКИТИР",
+            "supplierId": 1136945,
+            "supplierRating": 4.9,
+            "supplierFlags": 12224,
+            "pics": 5,
+            "picsUpdate": 0,
+            "rating": 0,
+            "reviewRating": 0,
+            "feedbacks": 0,
+            "volume": 0,
+            "weight": 1,
+            "viewFlags": 548864,
+            "promotions": [
+                183297,
+                1000058,
+                1017677
+            ],
+            "sizes": [
+                {
+                    "name": "",
+                    "origName": "0",
+                    "rank": 0,
+                    "optionId": 822052897,
+                    "stocks": []
+                }
+            ],
+            "totalQuantity": 0
+        }
+    ]
+}

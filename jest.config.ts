@@ -21,6 +21,7 @@ const config: Config = {
         tsconfig: {
           module: 'commonjs',
           moduleResolution: 'node',
+          resolveJsonModule: true,
           verbatimModuleSyntax: false,
           jsx: 'react-jsx',
           types: ['jest', 'node', '@testing-library/jest-dom', 'vite/client'],

@@ -14,9 +14,20 @@ export interface RangeRouteMap {
   hosts: HostRange[]
 }
 
+/**
+ * Описаны только карты с `method: 'range'`, которые нужны приложению.
+ * В живом ответе есть и карты с `method: 'uuid'` (другая форма хоста) — они нам не нужны.
+ */
 export interface UpstreamsRouteMaps {
-  content_route_map: RangeRouteMap[] // Хосты изображений товаров
-  videonme_route_map: RangeRouteMap[] // Хосты видео товаров
+  /**
+   * Хосты изображений товаров: `basket-NN`, тома 0..18821.
+   *
+   * Не `content_route_map`, хотя название и просится: та карта покрывает тома 0..7,
+   * а `vol` фотографии — это `nm / 1e5`, то есть тысячи. Проверено по фикстуре.
+   */
+  mediabasket_route_map: RangeRouteMap[]
+  /** Хосты видео товаров: `videonme-basket-NN`, тома 0..143 — ровно область значений `nm % 144`. */
+  videonme_route_map: RangeRouteMap[]
 }
 
 export interface UpstreamsResponse {
