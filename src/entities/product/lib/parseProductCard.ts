@@ -6,21 +6,27 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
-function requireRecord(source: Record<string, unknown>, field: string): Record<string, unknown> {
-  const value = source[field]
-
-  if (!isRecord(value)) {
-    throw new Error(`Поле ${field} в карточке не объект`)
-  }
-
-  return value
+function isNumber(value: unknown): value is number {
+  return typeof value === 'number'
 }
 
-function requireNumber(source: Record<string, unknown>, field: string): number {
+function isString(value: unknown): value is string {
+  return typeof value === 'string'
+}
+
+/**
+ * Читает поле недокументированного ответа, проверяя тип по факту.
+ */
+function requireField<T>(
+  source: Record<string, unknown>,
+  field: string,
+  expected: 'объект' | 'число' | 'строка',
+  isValid: (value: unknown) => value is T,
+): T {
   const value = source[field]
 
-  if (typeof value !== 'number') {
-    throw new Error(`Поле ${field} в карточке не число`)
+  if (!isValid(value)) {
+    throw new Error(`Поле ${field} в карточке не ${expected}`)
   }
 
   return value
@@ -28,16 +34,13 @@ function requireNumber(source: Record<string, unknown>, field: string): number {
 
 /**
  * Счётчик, из которого разворачивается список индексов фотографий.
- *
- * Поля может не быть вовсе — у карточки без фотографий WB его не присылает, поэтому
- * отсутствие читается как ноль. А вот присланное «не число» — уже разъехавшаяся схема.
  */
 function optionalCount(source: Record<string, unknown>, field: string): number {
   if (source[field] === undefined) {
     return 0
   }
 
-  const value = requireNumber(source, field)
+  const value = requireField(source, field, 'число', isNumber)
 
   if (!Number.isInteger(value) || value < 0 || value > MAX_PHOTO_COUNT) {
     throw new Error(`Поле ${field} в карточке не похоже на количество фотографий: ${String(value)}`)
@@ -46,38 +49,18 @@ function optionalCount(source: Record<string, unknown>, field: string): number {
   return value
 }
 
-function requireString(source: Record<string, unknown>, field: string): string {
-  const value = source[field]
-
-  if (typeof value !== 'string') {
-    throw new Error(`Поле ${field} в карточке не строка`)
-  }
-
-  return value
-}
-
 /**
  * Разбирает `card.json` с CDN в доменную модель.
- *
- * Ответ приходит как `unknown` и проверяется по факту: схема WB недокументирована, и молча
- * разъехавшееся поле должно давать внятную ошибку здесь, а не `undefined` где-то в разметке.
- * Проверяются ровно используемые поля — остальные три десятка не наше дело.
- *
- * `media.has_video` в ответе присутствует, только когда видео есть: у карточки без видео поля
- * нет вовсе, поэтому отсутствие читается как «нет» (см. README).
- *
- * Пустой `media` (ни фотографий, ни видео) — то же самое, что отсутствующая карточка: скачивать
- * нечего, и UI показывает это тем же сообщением, что и 404.
  */
 export function parseProductCard(response: unknown): Product {
   if (!isRecord(response)) {
     throw new Error('Карточка не является объектом')
   }
 
-  const media = requireRecord(response, 'media')
-  const selling = requireRecord(response, 'selling')
+  const media = requireField(response, 'media', 'объект', isRecord)
+  const selling = requireField(response, 'selling', 'объект', isRecord)
   const photoCount = optionalCount(media, 'photo_count')
-  const id = requireNumber(response, 'nm_id')
+  const id = requireField(response, 'nm_id', 'число', isNumber)
   const hasVideo = media.has_video === true
 
   if (photoCount === 0 && !hasVideo) {
@@ -86,9 +69,9 @@ export function parseProductCard(response: unknown): Product {
 
   return {
     id,
-    name: requireString(response, 'imt_name'),
-    brand: requireString(selling, 'brand_name'),
+    name: requireField(response, 'imt_name', 'строка', isString),
+    brand: requireField(selling, 'brand_name', 'строка', isString),
     photoIndexes: Array.from({ length: photoCount }, (_, index) => index + 1),
-    hasVideo: media.has_video === true,
+    hasVideo,
   }
 }

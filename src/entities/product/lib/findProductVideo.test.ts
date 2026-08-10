@@ -1,4 +1,4 @@
-import { VideoQuality } from '@entities/cdn'
+import { VideoQuality } from '@shared/cdn'
 import { findProductVideo } from './findProductVideo'
 
 const buildUrl = (quality: VideoQuality) => `https://cdn.test/hls/${quality}/index.m3u8`

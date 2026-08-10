@@ -1,4 +1,4 @@
-import { VideoQuality } from '@entities/cdn'
+import { VideoQuality } from '@shared/cdn'
 
 /** Имя плейлиста внутри директории качества. */
 export const PLAYLIST_NAME = 'index.m3u8'

@@ -1,6 +1,5 @@
 import { fetchJson } from '@shared/api'
-import { WB_UPSTREAMS_ENDPOINT } from '@shared/config'
-import { UPSTREAMS_TIMEOUT } from '../config'
+import { UPSTREAMS_ENDPOINT, UPSTREAMS_TIMEOUT } from '../config'
 import type { UpstreamsResponse } from '../model/types'
 
 /**
@@ -16,7 +15,7 @@ export async function getUpstreams(signal?: AbortSignal): Promise<UpstreamsRespo
   const timeout = AbortSignal.timeout(UPSTREAMS_TIMEOUT)
 
   return fetchJson<UpstreamsResponse>(
-    WB_UPSTREAMS_ENDPOINT,
+    UPSTREAMS_ENDPOINT,
     signal ? AbortSignal.any([signal, timeout]) : timeout,
   )
 }

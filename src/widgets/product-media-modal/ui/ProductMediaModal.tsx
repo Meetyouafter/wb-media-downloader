@@ -12,7 +12,6 @@ import {
 } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import { useCallback, useMemo } from 'react'
-import { ImageSize, useMediaUrls } from '@entities/cdn'
 import {
   ProductNotFoundError,
   useCancelProductQueries,
@@ -21,7 +20,7 @@ import {
 } from '@entities/product'
 import { useDownloadPhotosZip } from '@features/download-photos-zip'
 import { useDownloadVideoMp4 } from '@features/download-video-mp4'
-import type { DownloadProgress } from '@shared/lib'
+import { ImageSize, useMediaUrls } from '@shared/cdn'
 import {
   ACTIONS_SX,
   BUTTONS_SX,
@@ -30,29 +29,14 @@ import {
   LOADER_SX,
   NOT_FOUND_SX,
   NOT_FOUND_TEXT_SX,
-  NO_PHOTOS,
   SELECTION_SX,
   TITLE_SX,
 } from '../config'
 import { usePhotoSelection } from '../model/usePhotoSelection'
+import { DownloadButton } from './DownloadButton'
+import { MediaAlerts } from './MediaAlerts'
 import { PhotoGrid } from './PhotoGrid'
 import type { Photo } from './PhotoGrid'
-
-function videoButtonLabel(
-  quality: string | undefined,
-  isPending: boolean,
-  progress: DownloadProgress | null,
-): string {
-  if (progress) {
-    return `Скачивание ${String(progress.loaded)}/${String(progress.total)}`
-  }
-
-  if (isPending) {
-    return 'Читаем плейлист'
-  }
-
-  return quality ? `Скачать видео ${quality}` : 'Скачать видео'
-}
 
 interface ProductMediaModalProps {
   /** Артикул открытой карточки; `null` — модалка закрыта. */
@@ -71,7 +55,7 @@ export function ProductMediaModal({
   const {
     data: video,
     isFetching: isVideoProbing,
-    error: videoError,
+    error: videoProbeError,
     refetch: refetchVideo,
   } = useProductVideo(article)
   const cancelProductQueries = useCancelProductQueries()
@@ -87,7 +71,7 @@ export function ProductMediaModal({
     }))
   }, [product, builders])
 
-  const selection = usePhotoSelection(product?.id, product?.photoIndexes ?? NO_PHOTOS)
+  const selection = usePhotoSelection(product?.id, product?.photoIndexes)
   const photosDownload = useDownloadPhotosZip()
   const videoDownload = useDownloadVideoMp4()
 
@@ -132,8 +116,6 @@ export function ProductMediaModal({
     return null
   }
 
-  const isLoading = !cardError && isCardPending
-  const isEmpty = !isLoading && !cardError && photos.length === 0
   const notFound = cardError instanceof ProductNotFoundError ? cardError : null
 
   if (notFound) {
@@ -151,6 +133,9 @@ export function ProductMediaModal({
     )
   }
 
+  const isLoading = !cardError && isCardPending
+  const isEmpty = !isLoading && !cardError && photos.length === 0
+
   return (
     <Dialog open onClose={handleClose} fullWidth maxWidth="md">
       <DialogTitle sx={TITLE_SX}>
@@ -162,39 +147,14 @@ export function ProductMediaModal({
 
       <DialogContent dividers sx={CONTENT_SX}>
         <Stack spacing={2}>
-          {cardError && <Alert severity="error">{cardError.message}</Alert>}
-
-          {isSnapshot && (
-            <Alert severity="warning">
-              Карты маршрутов CDN недоступны — адреса собраны из сохранённого снимка и могли
-              устареть
-            </Alert>
-          )}
-
-          {photosDownload.error && (
-            <Alert severity="error">
-              Не удалось собрать архив: {photosDownload.error.message}
-            </Alert>
-          )}
-
-          {videoDownload.error && (
-            <Alert severity="error">
-              Не удалось собрать видео: {videoDownload.error.message}
-            </Alert>
-          )}
-
-          {videoError && (
-            <Alert
-              severity="warning"
-              action={
-                <Button color="inherit" size="small" onClick={handleRetryVideo}>
-                  Повторить
-                </Button>
-              }
-            >
-              В карточке есть видео, но проверить его не удалось: {videoError.message}
-            </Alert>
-          )}
+          <MediaAlerts
+            cardError={cardError}
+            isSnapshot={isSnapshot}
+            photosError={photosDownload.error}
+            videoError={videoDownload.error}
+            videoProbeError={videoProbeError}
+            onRetryVideo={handleRetryVideo}
+          />
 
           {isLoading && (
             <Stack sx={LOADER_SX}>
@@ -224,36 +184,30 @@ export function ProductMediaModal({
         </Stack>
 
         <Stack direction="row" sx={BUTTONS_SX}>
-          <Button
+          <DownloadButton
             variant="outlined"
-            onClick={handleDownloadVideo}
-            disabled={!video || isVideoProbing || videoDownload.isPending}
-            startIcon={
-              isVideoProbing || videoDownload.isPending ? <CircularProgress size={16} /> : undefined
-            }
-          >
-            {videoButtonLabel(video?.quality, videoDownload.isPending, videoDownload.progress)}
-          </Button>
-          {videoDownload.isPending && (
-            <Button color="inherit" onClick={cancelVideoDownload}>
-              Отменить видео
-            </Button>
-          )}
-          {photosDownload.isPending && (
-            <Button color="inherit" onClick={cancelPhotosDownload}>
-              Отменить фото
-            </Button>
-          )}
-          <Button
+            label={video ? `Скачать видео ${video.quality}` : 'Скачать видео'}
+            busyLabel="Читаем плейлист"
+            cancelLabel="Отменить видео"
+            disabled={!video}
+            isBusy={isVideoProbing || videoDownload.isPending}
+            isDownloading={videoDownload.isPending}
+            progress={videoDownload.progress}
+            onStart={handleDownloadVideo}
+            onCancel={cancelVideoDownload}
+          />
+
+          <DownloadButton
             variant="contained"
-            onClick={handleDownloadPhotos}
-            disabled={selection.selected.size === 0 || photosDownload.isPending}
-            startIcon={photosDownload.isPending ? <CircularProgress size={16} /> : undefined}
-          >
-            {photosDownload.progress
-              ? `Скачивание ${String(photosDownload.progress.loaded)}/${String(photosDownload.progress.total)}`
-              : 'Скачать фото'}
-          </Button>
+            label="Скачать фото"
+            cancelLabel="Отменить фото"
+            disabled={selection.selected.size === 0}
+            isBusy={photosDownload.isPending}
+            isDownloading={photosDownload.isPending}
+            progress={photosDownload.progress}
+            onStart={handleDownloadPhotos}
+            onCancel={cancelPhotosDownload}
+          />
         </Stack>
       </DialogActions>
     </Dialog>

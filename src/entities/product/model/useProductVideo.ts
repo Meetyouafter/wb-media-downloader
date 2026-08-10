@@ -1,5 +1,5 @@
 import { skipToken, useQuery } from '@tanstack/react-query'
-import { useMediaUrls } from '@entities/cdn'
+import { useMediaUrls } from '@shared/cdn'
 import { urlExists } from '@shared/api'
 import { PLAYLIST_NAME } from '../config'
 import { findProductVideo } from '../lib/findProductVideo'

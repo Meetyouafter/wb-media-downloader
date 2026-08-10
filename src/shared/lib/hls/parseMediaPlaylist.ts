@@ -5,9 +5,6 @@ const MASTER_PLAYLIST_TAG = '#EXT-X-STREAM-INF'
 const MAP_TAG = '#EXT-X-MAP'
 const KEY_TAG = '#EXT-X-KEY'
 
-/** `METHOD=NONE` в `#EXT-X-KEY` означает «дальше идёт незашифрованный участок». */
-const NO_ENCRYPTION = /METHOD=NONE/
-
 /**
  * Разбирает медиа-плейлист HLS в список адресов сегментов — в порядке воспроизведения.
  *
@@ -57,6 +54,7 @@ function assertSupportedTag(line: string): void {
     throw new Error('Сегменты видео в формате fMP4 — ремукс из MPEG-TS к ним неприменим')
   }
 
+  // `METHOD=NONE` в `#EXT-X-KEY` означает «дальше идёт незашифрованный участок».
   if (line.startsWith(KEY_TAG) && !line.includes('METHOD=NONE')) {
     throw new Error('Видео зашифровано — скачать его без ключа нельзя')
   }

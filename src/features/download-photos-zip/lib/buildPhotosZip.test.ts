@@ -33,7 +33,10 @@ function captureEntries() {
   return entries
 }
 
-function run(count: number, onProgress: (loaded: number) => void = () => undefined) {
+function run(
+  count: number,
+  onProgress: (loaded: number, total: number) => void = () => undefined,
+) {
   return buildPhotosZip({
     nm: NM,
     photos: photos(count),
@@ -59,13 +62,19 @@ describe('buildPhotosZip', () => {
     ])
   })
 
-  it('сообщает прогресс на каждой скачанной фотографии', async () => {
+  it('сообщает прогресс сразу и на каждой скачанной фотографии', async () => {
     captureEntries()
     const onProgress = jest.fn()
 
     await run(3, onProgress)
 
-    expect(onProgress.mock.calls).toEqual([[1], [2], [3]])
+    // Первый вызов — до сети: количество выбранных фотографий известно заранее.
+    expect(onProgress.mock.calls).toEqual([
+      [0, 3],
+      [1, 3],
+      [2, 3],
+      [3, 3],
+    ])
   })
 
   it('не заваливает CDN залпом: одновременно не больше заданного числа запросов', async () => {

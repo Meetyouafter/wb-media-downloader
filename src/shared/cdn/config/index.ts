@@ -6,4 +6,4 @@ export {
   VIDEO_PART_DIVISOR,
   VIDEO_VOL_MODULO,
 } from './mediaPaths'
-export { UPSTREAMS_STALE_TIME, UPSTREAMS_TIMEOUT } from './upstreams'
+export { UPSTREAMS_ENDPOINT, UPSTREAMS_STALE_TIME, UPSTREAMS_TIMEOUT } from './upstreams'

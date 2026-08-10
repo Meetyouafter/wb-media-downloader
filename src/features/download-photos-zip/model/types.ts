@@ -1,14 +1,5 @@
-import type { DownloadProgress } from '@shared/lib'
-
 export interface DownloadPhotosVariables {
   nm: number
+  /** Номера выбранных фотографий — не индексы в массиве, а номера файлов на CDN. */
   indexes: readonly number[]
-}
-
-export interface DownloadPhotosZipResult {
-  start: (variables: DownloadPhotosVariables) => void
-  cancel: () => void
-  isPending: boolean
-  progress: DownloadProgress | null
-  error: Error | null
 }

@@ -1,4 +1,8 @@
-import { HEAD_NOT_ALLOWED_STATUSES, RANGE_PROBE_HEADERS } from '@shared/config'
+/** Статусы, которыми эдж отвечает на сам метод `HEAD`, а не на отсутствие файла. */
+const HEAD_NOT_ALLOWED_STATUSES = new Set([403, 405, 501])
+
+/** Проба существования файла вместо запрещённого `HEAD`: один байт вместо всего тела. */
+const RANGE_PROBE_HEADERS = { Range: 'bytes=0-0' }
 
 /**
  * Есть ли файл по этому адресу.

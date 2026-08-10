@@ -1,4 +1,4 @@
-import type { VideoQuality } from '@entities/cdn'
+import type { VideoQuality } from '@shared/cdn'
 import { VIDEO_QUALITY_ORDER } from '../config'
 
 export interface ProductVideo {

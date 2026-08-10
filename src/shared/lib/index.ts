@@ -1,6 +1,8 @@
 export { mapWithConcurrency } from './async/mapWithConcurrency'
 export { saveBlob } from './download/saveBlob'
 export type { DownloadProgress } from './download/progress'
+export { useBlobDownload } from './download/useBlobDownload'
+export type { BlobDownload, BlobDownloadContext } from './download/useBlobDownload'
 export { isAbortError } from './errors/isAbortError'
 export { parseMediaPlaylist } from './hls/parseMediaPlaylist'
 export { createZip } from './zip/createZip'

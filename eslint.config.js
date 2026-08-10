@@ -52,6 +52,24 @@ export default tseslint.config(
       ],
     },
   },
+  ...fsdLayers
+    .filter((layer) => layer !== 'shared')
+    .map((layer) => ({
+      files: [`src/${layer}/**/*.{ts,tsx}`],
+      rules: {
+        '@typescript-eslint/no-restricted-imports': [
+          'error',
+          {
+            patterns: [
+              {
+                group: [`@${layer}/*`],
+                message: `FSD: слайсы слоя ${layer} не импортируют друг друга — общий код опускается слоем ниже.`,
+              },
+            ],
+          },
+        ],
+      },
+    })),
   {
     files: ['**/*.test.{ts,tsx}', 'src/setupTests.ts'],
     languageOptions: {

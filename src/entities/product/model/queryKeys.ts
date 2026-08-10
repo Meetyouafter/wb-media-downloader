@@ -1,5 +1,8 @@
+/** Корень всех ключей сущности: по нему разом отменяются запросы при закрытии модалки */
+const ROOT = ['product'] as const
+
 export const productKeys = {
-  all: ['product'] as const,
-  card: (nm: number | null) => ['product', 'card', nm] as const,
-  video: (nm: number | null) => ['product', 'video', nm] as const,
+  all: ROOT,
+  card: (nm: number | null) => [...ROOT, 'card', nm] as const,
+  video: (nm: number | null) => [...ROOT, 'video', nm] as const,
 }

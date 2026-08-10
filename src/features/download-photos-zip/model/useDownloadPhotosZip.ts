@@ -1,66 +1,30 @@
-import { useMutation } from '@tanstack/react-query'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ImageSize, useMediaUrls } from '@entities/cdn'
-import type { DownloadProgress } from '@shared/lib'
-import { isAbortError, saveBlob } from '@shared/lib'
+import { ImageSize, useMediaUrls } from '@shared/cdn'
+import type { BlobDownload } from '@shared/lib'
+import { useBlobDownload } from '@shared/lib'
 import { buildPhotosZip } from '../lib/buildPhotosZip'
 import { photosZipFileName } from '../lib/fileNames'
-import type { DownloadPhotosVariables, DownloadPhotosZipResult } from './types'
+import type { DownloadPhotosVariables } from './types'
 
 /**
  * Скачивание выбранных фотографий одним архивом.
+ *
+ * В архив идёт максимальный размер (`big`), а не превью из сетки: сетка тянет мелкие файлы
+ * для показа, скачивание — полные, и только для выбранных номеров.
  */
-export function useDownloadPhotosZip(): DownloadPhotosZipResult {
+export function useDownloadPhotosZip(): BlobDownload<DownloadPhotosVariables> {
   const { builders } = useMediaUrls()
-  const [progress, setProgress] = useState<DownloadProgress | null>(null)
-  const abortRef = useRef<AbortController | null>(null)
 
-  const { mutate, isPending, error } = useMutation({
-    mutationFn: async ({ nm, indexes }: DownloadPhotosVariables) => {
-      const controller = new AbortController()
-      abortRef.current = controller
-
-      const photos = indexes.map((index) => ({
-        index,
-        url: builders.imageUrl(nm, index, ImageSize.Full),
-      }))
-      const total = photos.length
-
-      setProgress({ loaded: 0, total })
-
-      return await buildPhotosZip({
+  return useBlobDownload({
+    build: ({ nm, indexes }, { signal, onProgress }) =>
+      buildPhotosZip({
         nm,
-        photos,
-        signal: controller.signal,
-        onProgress: (loaded) => {
-          setProgress({ loaded, total })
-        },
-      })
-    },
-    onSuccess: (zip, { nm }) => {
-      saveBlob(zip, photosZipFileName(nm))
-    },
-    onSettled: () => {
-      abortRef.current = null
-      setProgress(null)
-    },
+        photos: indexes.map((index) => ({
+          index,
+          url: builders.imageUrl(nm, index, ImageSize.Full),
+        })),
+        signal,
+        onProgress,
+      }),
+    fileName: ({ nm }) => photosZipFileName(nm),
   })
-
-  const cancel = useCallback(() => {
-    abortRef.current?.abort()
-  }, [])
-
-  // Закрыли модалку или ушли со страницы — недокачанный архив никому не нужен.
-  useEffect(() => cancel, [cancel])
-
-  return useMemo(
-    () => ({
-      start: mutate,
-      cancel,
-      isPending,
-      progress,
-      error: error && !isAbortError(error) ? error : null,
-    }),
-    [mutate, cancel, isPending, progress, error],
-  )
 }

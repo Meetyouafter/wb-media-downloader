@@ -1,5 +1,5 @@
 import { skipToken, useQuery } from '@tanstack/react-query'
-import { useMediaUrls } from '@entities/cdn'
+import { useMediaUrls } from '@shared/cdn'
 import { getProductCard } from '../api/getProductCard'
 import { CARD_MAX_RETRIES, CARD_STALE_TIME } from '../config'
 import { parseProductCard } from '../lib/parseProductCard'

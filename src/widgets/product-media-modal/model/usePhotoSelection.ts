@@ -13,7 +13,7 @@ export interface PhotoSelection {
  */
 export function usePhotoSelection(
   productId: number | undefined,
-  photoIndexes: readonly number[],
+  photoIndexes: readonly number[] = [],
 ): PhotoSelection {
   const [selected, setSelected] = useState<ReadonlySet<number>>(() => new Set(photoIndexes))
   const [selectionFor, setSelectionFor] = useState(productId)
