@@ -1,5 +1,7 @@
+import { DownloaderPage } from '@pages/downloader'
+
 function App() {
-  return <p>App</p>
+  return <DownloaderPage />
 }
 
 export default App
