@@ -4,6 +4,7 @@
     "module": "commonjs",
     "moduleResolution": "node",
     "verbatimModuleSyntax": false,
+    "allowJs": true,
     "types": ["jest", "node", "@testing-library/jest-dom", "vite/client"]
   }
 }

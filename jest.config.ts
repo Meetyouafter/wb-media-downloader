@@ -15,13 +15,16 @@ const config: Config = {
   },
   testMatch: ['<rootDir>/src/**/*.test.{ts,tsx}'],
   transform: {
-    '^.+\\.tsx?$': [
+    '^.+\\.[jt]sx?$': [
       'ts-jest',
       {
         tsconfig: '<rootDir>/tsconfig.jest.json',
       },
     ],
   },
+  // `client-zip` поставляется только как ESM — его, в отличие от остального `node_modules`,
+  // нужно прогнать через транспиляцию в CJS.
+  transformIgnorePatterns: ['/node_modules/(?!client-zip/)'],
 }
 
 export default config

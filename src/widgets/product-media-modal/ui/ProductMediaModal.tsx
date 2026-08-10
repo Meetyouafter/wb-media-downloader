@@ -19,6 +19,7 @@ import {
   useProductCard,
   useProductVideo,
 } from '@entities/product'
+import { useDownloadPhotosZip } from '@features/download-photos-zip'
 import {
   ACTIONS_SX,
   BUTTONS_SX,
@@ -69,11 +70,25 @@ export function ProductMediaModal({
   }, [product, builders])
 
   const selection = usePhotoSelection(product?.id, product?.photoIndexes ?? NO_PHOTOS)
+  const photosDownload = useDownloadPhotosZip()
+
+  const { cancel: cancelPhotosDownload, start: startPhotosDownload } = photosDownload
 
   const handleClose = useCallback(() => {
+    cancelPhotosDownload()
     cancelProductQueries()
     onClose()
-  }, [cancelProductQueries, onClose])
+  }, [cancelPhotosDownload, cancelProductQueries, onClose])
+
+  const handleDownloadPhotos = useCallback(() => {
+    if (!product) {
+      return
+    }
+
+    const indexes = product.photoIndexes.filter((index) => selection.selected.has(index))
+
+    startPhotosDownload({ nm: product.id, indexes })
+  }, [product, selection.selected, startPhotosDownload])
 
   const handleRetryVideo = useCallback(() => {
     void refetchVideo()
@@ -127,6 +142,12 @@ export function ProductMediaModal({
             </Alert>
           )}
 
+          {photosDownload.error && (
+            <Alert severity="error">
+              Не удалось собрать архив: {photosDownload.error.message}
+            </Alert>
+          )}
+
           {videoError && (
             <Alert
               severity="warning"
@@ -175,8 +196,20 @@ export function ProductMediaModal({
           >
             {video ? `Скачать видео ${video.quality}` : 'Скачать видео'}
           </Button>
-          <Button variant="contained" disabled={selection.selected.size === 0}>
-            Скачать фото
+          {photosDownload.isPending && (
+            <Button color="inherit" onClick={cancelPhotosDownload}>
+              Отменить
+            </Button>
+          )}
+          <Button
+            variant="contained"
+            onClick={handleDownloadPhotos}
+            disabled={selection.selected.size === 0 || photosDownload.isPending}
+            startIcon={photosDownload.isPending ? <CircularProgress size={16} /> : undefined}
+          >
+            {photosDownload.progress
+              ? `Скачивание ${String(photosDownload.progress.loaded)}/${String(photosDownload.progress.total)}`
+              : 'Скачать фото'}
           </Button>
         </Stack>
       </DialogActions>
