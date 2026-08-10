@@ -1,18 +1,12 @@
-import { useState } from 'react'
-import type { ArticleErrorReason } from '../lib/parseArticle'
+import { useCallback, useState } from 'react'
+import { ARTICLE_ERROR_TEXT } from '../config'
 import { parseArticle } from '../lib/parseArticle'
-
-export const ARTICLE_ERROR_TEXT: Record<ArticleErrorReason, string> = {
-  empty: 'Введите артикул товара',
-  invalid: 'Артикул состоит только из цифр',
-}
 
 export interface UseArticleInputResult {
   value: string
   error: string | null
   change: (value: string) => void
   validate: () => number | null
-  reset: () => void
 }
 
 /**
@@ -22,12 +16,12 @@ export function useArticleInput(): UseArticleInputResult {
   const [value, setValue] = useState('')
   const [error, setError] = useState<string | null>(null)
 
-  const change = (next: string) => {
+  const change = useCallback((next: string) => {
     setValue(next)
     setError(null)
-  }
+  }, [])
 
-  const validate = () => {
+  const validate = useCallback(() => {
     const result = parseArticle(value)
 
     if (!result.ok) {
@@ -37,12 +31,7 @@ export function useArticleInput(): UseArticleInputResult {
 
     setError(null)
     return result.article
-  }
+  }, [value])
 
-  const reset = () => {
-    setValue('')
-    setError(null)
-  }
-
-  return { value, error, change, validate, reset }
+  return { value, error, change, validate }
 }

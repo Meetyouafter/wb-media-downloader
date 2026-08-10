@@ -1,27 +1,25 @@
 import { Stack, Typography } from '@mui/material'
+import { useCallback, useState } from 'react'
 import { ProductLookupForm } from '@features/product-lookup'
+import { ProductMediaModal } from '@widgets/product-media-modal'
+import { PAGE_SX, TITLE_SX } from '../config'
 
 export function DownloaderPage() {
-  const handleSubmit = () => {
-    // Следующий шаг: открыть модалку с медиа карточки по этому артикулу.
-  }
+  const [article, setArticle] = useState<number | null>(null)
+
+  const closeModal = useCallback(() => {
+    setArticle(null)
+  }, [])
 
   return (
-    <Stack
-      component="main"
-      spacing={4}
-      sx={{
-        flex: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-        p: 2,
-      }}
-    >
-      <Typography variant="h4" component="h1" sx={{ textAlign: 'center' }}>
+    <Stack component="main" spacing={4} sx={PAGE_SX}>
+      <Typography variant="h4" component="h1" sx={TITLE_SX}>
         Медиа с карточки Wildberries
       </Typography>
 
-      <ProductLookupForm onSubmit={handleSubmit} />
+      <ProductLookupForm onSubmit={setArticle} />
+
+      <ProductMediaModal article={article} onClose={closeModal} />
     </Stack>
   )
 }

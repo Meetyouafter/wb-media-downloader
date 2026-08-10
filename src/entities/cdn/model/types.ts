@@ -23,7 +23,7 @@ export interface UpstreamsRouteMaps {
    * Хосты изображений товаров: `basket-NN`, тома 0..18821.
    *
    * Не `content_route_map`, хотя название и просится: та карта покрывает тома 0..7,
-   * а `vol` фотографии — это `nm / 1e5`, то есть тысячи. Проверено по фикстуре.
+   * а `vol` фотографии — это `nm / 1e5`, то есть тысячи. Проверено на живом ответе.
    */
   mediabasket_route_map: RangeRouteMap[]
   /** Хосты видео товаров: `videonme-basket-NN`, тома 0..143 — ровно область значений `nm % 144`. */
@@ -32,24 +32,22 @@ export interface UpstreamsRouteMaps {
 
 export interface UpstreamsResponse {
   recommend: UpstreamsRouteMaps
-  origin: UpstreamsRouteMaps
-  metrics_url: string
 }
 
 /**
- * Размеры изображений, от минимального к максимальному;
+ * Размеры изображений в путях CDN — только те, что использует приложение:
  */
 export enum ImageSize {
-  Small = 'tm',
-  Medium = 'c246x328',
-  Large = 'c516x688',
-  Big = 'big',
-  Hq = 'hq',
+  Preview = 'c246x328',
+  Full = 'big',
 }
 
-/** Качества видео, от лучшего к худшему; */
+/**
+ * Качества видео в путях CDN. Имена — от значений: `Hq` для `720p` читалось бы
+ * как «высокое качество», хотя это худшее из трёх.
+ */
 export enum VideoQuality {
-  Large = '1440p',
-  Big = '1080p',
-  Hq = '720p',
+  P1440 = '1440p',
+  P1080 = '1080p',
+  P720 = '720p',
 }

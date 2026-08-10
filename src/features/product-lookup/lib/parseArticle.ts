@@ -1,10 +1,5 @@
-const DIGITS_ONLY = /^\d+$/
-
-export type ArticleErrorReason = 'empty' | 'invalid'
-
-export type ParseArticleResult =
-  | { ok: true; article: number }
-  | { ok: false; reason: ArticleErrorReason }
+import { ARTICLE_PATTERN } from '../config'
+import type { ParseArticleResult } from '../model/types'
 
 /**
  * Разбирает пользовательский ввод в артикул товара.
@@ -16,7 +11,7 @@ export function parseArticle(value: string): ParseArticleResult {
     return { ok: false, reason: 'empty' }
   }
 
-  if (!DIGITS_ONLY.test(trimmed)) {
+  if (!ARTICLE_PATTERN.test(trimmed)) {
     return { ok: false, reason: 'invalid' }
   }
 

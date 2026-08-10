@@ -1,12 +1,12 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { CssBaseline, ThemeProvider, createTheme } from '@mui/material'
+import { CssBaseline, ThemeProvider } from '@mui/material'
 import './app/index.css'
+import { theme } from './app/config/theme'
 import App from './app/App.tsx'
 
 const queryClient = new QueryClient()
-const theme = createTheme()
 
 const rootElement = document.getElementById('root')
 if (!rootElement) {

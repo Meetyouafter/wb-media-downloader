@@ -29,6 +29,54 @@ between layers via the path aliases (`@app/*`, `@pages/*`, `@widgets/*`, `@featu
 This is enforced by `eslint-plugin-boundaries` in `eslint.config.js` — always follow the layer
 rule when writing or moving code, even if the linter doesn't flag it yet.
 
+## Rule: simplest readable code that does the job
+
+Default to the plainest thing that works. A reviewer should understand any file top to bottom on
+one pass, without holding a type-level puzzle in their head.
+
+- Write for the requirements that exist. No "we might need it later" parameters, options objects,
+  generics, or abstraction layers — add them when a second caller actually shows up.
+- Don't export what nothing outside the slice consumes. An unused public export is API surface
+  someone has to maintain and can bypass the intended path with.
+- Prefer a plain function to a class, a plain object to a factory, a literal to a lookup table
+  with one entry, and an early `return`/`throw` to nesting.
+- Don't memoize by reflex. `useMemo`/`useCallback` need a real reason — an expensive computation
+  or an identity that something downstream depends on. Say the reason in a comment when it's
+  not obvious.
+- Comments explain *why*, never *what*. If a comment has to explain what the code does, simplify
+  the code instead.
+
+Clever, compact code that takes two passes to read is worse than obvious code that takes ten more
+lines. Brevity is not the goal — reading speed is.
+
+## Rule: DRY and SOLID, applied with judgement
+
+Follow them where they reduce real coupling, not as a checklist.
+
+**DRY** is about a single source of truth for *knowledge*, not about deleting similar-looking
+lines. Domain facts — URL schemes, `vol`/`part` arithmetic, query parameter sets, error copy,
+which CDN route map serves which media — must live in exactly one place. But two functions that
+merely resemble each other are not duplication: forcing them into one function with a flag or a
+mode parameter is a coupling bug waiting to happen. Duplicate the shape, share the knowledge.
+
+**SOLID**, as it applies here:
+
+- **SRP** — a module has one reason to change. Fetching, normalizing, building URLs, and
+  rendering are four responsibilities, so four modules. Watch for creep: a hook that both owns
+  state and formats display copy is doing two jobs.
+- **OCP** — extend by adding a new module/case, not by threading `if` branches through existing
+  ones.
+- **LSP** — a narrowed type must be usable everywhere the wider one is. Don't lie in types
+  (`as unknown as T` outside test fixtures, non-null assertions on values that really can be
+  null).
+- **ISP** — consumers get exactly the surface they need. Prefer several small focused exports
+  over one wide "manager" object, and don't export internals just because tests touch them.
+- **DIP** — upper layers depend on the domain model, never on the shape of a third-party
+  response. The FSD layering already enforces the direction; keep raw DTOs from leaking upward
+  past their entity.
+
+Where a rule and readability conflict, readability wins — and the reason goes in a comment.
+
 ## Rule: record every divergence from the spec in the README
 
 The spec is `TZ.md` in the repo root — a verbatim copy of the assignment. Treat it as read-only;

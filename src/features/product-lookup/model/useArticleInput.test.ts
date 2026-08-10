@@ -1,5 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
-import { ARTICLE_ERROR_TEXT, useArticleInput } from './useArticleInput'
+import { ARTICLE_ERROR_TEXT } from '../config'
+import { useArticleInput } from './useArticleInput'
 
 describe('useArticleInput', () => {
   it('возвращает артикул числом при валидном вводе', () => {
@@ -46,24 +47,6 @@ describe('useArticleInput', () => {
     act(() => {
       result.current.change('6')
     })
-    expect(result.current.error).toBeNull()
-  })
-
-  it('reset очищает значение и ошибку', () => {
-    const { result } = renderHook(() => useArticleInput())
-
-    act(() => {
-      result.current.change('abc')
-    })
-    act(() => {
-      result.current.validate()
-    })
-
-    act(() => {
-      result.current.reset()
-    })
-
-    expect(result.current.value).toBe('')
     expect(result.current.error).toBeNull()
   })
 })
