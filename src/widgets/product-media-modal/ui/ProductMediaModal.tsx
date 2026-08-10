@@ -20,6 +20,8 @@ import {
   useProductVideo,
 } from '@entities/product'
 import { useDownloadPhotosZip } from '@features/download-photos-zip'
+import { useDownloadVideoMp4 } from '@features/download-video-mp4'
+import type { DownloadProgress } from '@shared/lib'
 import {
   ACTIONS_SX,
   BUTTONS_SX,
@@ -35,6 +37,22 @@ import {
 import { usePhotoSelection } from '../model/usePhotoSelection'
 import { PhotoGrid } from './PhotoGrid'
 import type { Photo } from './PhotoGrid'
+
+function videoButtonLabel(
+  quality: string | undefined,
+  isPending: boolean,
+  progress: DownloadProgress | null,
+): string {
+  if (progress) {
+    return `Скачивание ${String(progress.loaded)}/${String(progress.total)}`
+  }
+
+  if (isPending) {
+    return 'Читаем плейлист'
+  }
+
+  return quality ? `Скачать видео ${quality}` : 'Скачать видео'
+}
 
 interface ProductMediaModalProps {
   /** Артикул открытой карточки; `null` — модалка закрыта. */
@@ -71,14 +89,17 @@ export function ProductMediaModal({
 
   const selection = usePhotoSelection(product?.id, product?.photoIndexes ?? NO_PHOTOS)
   const photosDownload = useDownloadPhotosZip()
+  const videoDownload = useDownloadVideoMp4()
 
   const { cancel: cancelPhotosDownload, start: startPhotosDownload } = photosDownload
+  const { cancel: cancelVideoDownload, start: startVideoDownload } = videoDownload
 
   const handleClose = useCallback(() => {
     cancelPhotosDownload()
+    cancelVideoDownload()
     cancelProductQueries()
     onClose()
-  }, [cancelPhotosDownload, cancelProductQueries, onClose])
+  }, [cancelPhotosDownload, cancelVideoDownload, cancelProductQueries, onClose])
 
   const handleDownloadPhotos = useCallback(() => {
     if (!product) {
@@ -89,6 +110,14 @@ export function ProductMediaModal({
 
     startPhotosDownload({ nm: product.id, indexes })
   }, [product, selection.selected, startPhotosDownload])
+
+  const handleDownloadVideo = useCallback(() => {
+    if (!product || !video) {
+      return
+    }
+
+    startVideoDownload({ nm: product.id, playlistUrl: video.playlistUrl })
+  }, [product, video, startVideoDownload])
 
   const handleRetryVideo = useCallback(() => {
     void refetchVideo()
@@ -148,6 +177,12 @@ export function ProductMediaModal({
             </Alert>
           )}
 
+          {videoDownload.error && (
+            <Alert severity="error">
+              Не удалось собрать видео: {videoDownload.error.message}
+            </Alert>
+          )}
+
           {videoError && (
             <Alert
               severity="warning"
@@ -191,14 +226,22 @@ export function ProductMediaModal({
         <Stack direction="row" sx={BUTTONS_SX}>
           <Button
             variant="outlined"
-            disabled={!video || isVideoProbing}
-            startIcon={isVideoProbing ? <CircularProgress size={16} /> : undefined}
+            onClick={handleDownloadVideo}
+            disabled={!video || isVideoProbing || videoDownload.isPending}
+            startIcon={
+              isVideoProbing || videoDownload.isPending ? <CircularProgress size={16} /> : undefined
+            }
           >
-            {video ? `Скачать видео ${video.quality}` : 'Скачать видео'}
+            {videoButtonLabel(video?.quality, videoDownload.isPending, videoDownload.progress)}
           </Button>
+          {videoDownload.isPending && (
+            <Button color="inherit" onClick={cancelVideoDownload}>
+              Отменить видео
+            </Button>
+          )}
           {photosDownload.isPending && (
             <Button color="inherit" onClick={cancelPhotosDownload}>
-              Отменить
+              Отменить фото
             </Button>
           )}
           <Button

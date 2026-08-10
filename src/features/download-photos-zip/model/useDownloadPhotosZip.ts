@@ -1,10 +1,11 @@
 import { useMutation } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ImageSize, useMediaUrls } from '@entities/cdn'
+import type { DownloadProgress } from '@shared/lib'
 import { isAbortError, saveBlob } from '@shared/lib'
 import { buildPhotosZip } from '../lib/buildPhotosZip'
 import { photosZipFileName } from '../lib/fileNames'
-import type { DownloadPhotosVariables, DownloadPhotosZipResult, DownloadProgress } from './types'
+import type { DownloadPhotosVariables, DownloadPhotosZipResult } from './types'
 
 /**
  * Скачивание выбранных фотографий одним архивом.

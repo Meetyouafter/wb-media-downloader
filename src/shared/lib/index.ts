@@ -1,5 +1,7 @@
 export { mapWithConcurrency } from './async/mapWithConcurrency'
 export { saveBlob } from './download/saveBlob'
+export type { DownloadProgress } from './download/progress'
 export { isAbortError } from './errors/isAbortError'
+export { parseMediaPlaylist } from './hls/parseMediaPlaylist'
 export { createZip } from './zip/createZip'
 export type { ZipEntry } from './zip/createZip'

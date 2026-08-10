@@ -1,11 +1,8 @@
+import type { DownloadProgress } from '@shared/lib'
+
 export interface DownloadPhotosVariables {
   nm: number
   indexes: readonly number[]
-}
-
-export interface DownloadProgress {
-  loaded: number
-  total: number
 }
 
 export interface DownloadPhotosZipResult {

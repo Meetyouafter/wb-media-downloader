@@ -1,4 +1,6 @@
 export { fetchBlob } from './fetchBlob'
+export { fetchBytes } from './fetchBytes'
 export { fetchJson } from './fetchJson'
+export { fetchText } from './fetchText'
 export { HttpError } from './httpError'
 export { urlExists } from './urlExists'
