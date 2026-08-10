@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "eslint . --fix && stylelint \"src/**/*.css\" --fix",
+    "lint": "npm run lint:fsd && eslint . --fix && stylelint \"src/**/*.css\" --fix",
+    "lint:fsd": "node scripts/check-fsd.mjs",
     "typecheck": "tsc -b",
     "test": "jest",
     "test:watch": "jest --watch",

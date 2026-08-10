@@ -16,18 +16,41 @@ description: Tech stack and key commands for wb-media-downloader. Use when worki
 - `npm run dev` — dev server
 - `npm run build` — typecheck + build
 - `npm run test` / `test:watch` — Jest
-- `npm run lint` — ESLint + Stylelint, both with `--fix`
+- `npm run lint` — FSD structure check, then ESLint + Stylelint, both with `--fix`
+- `npm run lint:fsd` — FSD structure check alone
 - `npm run typecheck` — `tsc -b`
 
 ## Architecture: Feature-Sliced Design (FSD)
 
 `src/` is layered top → bottom: `app` → `pages` → `widgets` → `features` → `entities` → `shared`.
-A layer may only import from its own layer or layers below it (never sideways or up). Import
-between layers via the path aliases (`@app/*`, `@pages/*`, `@widgets/*`, `@features/*`,
-`@entities/*`, `@shared/*`), not relative `../../` paths.
+The rules, all of them enforced:
 
-This is enforced by `eslint-plugin-boundaries` in `eslint.config.js` — always follow the layer
-rule when writing or moving code, even if the linter doesn't flag it yet.
+- **Dependencies point strictly down.** A layer imports layers *below* it — never up, never
+  sideways. `app` is the composition root (`main.tsx`, providers, theme, global CSS) and is
+  imported by nobody.
+- **Slices of one layer are isolated.** `features/download-video-mp4` may not import
+  `features/product-lookup` in any form — alias or relative. Shared code moves *down* a layer
+  instead. (`app` and `shared` have no slices, so their folders may see each other.)
+- **Only the public API crosses a slice boundary.** From outside, a slice is its `index.ts` and
+  nothing else — `@entities/product`, never `@entities/product/lib/parseProductCard`. Inside a
+  slice, use relative paths.
+- **Every file belongs to a slice.** Nothing loose in `src/` or in a layer root; segments are
+  `ui`, `model`, `lib`, `api`, `config` (a folder, or a single file like `config.ts`).
+
+Enforcement lives in two places:
+
+- `eslint.config.js` — `eslint-plugin-boundaries` checks the resolved import graph (imports,
+  re-exports, dynamic `import()`, type-only imports alike), and a parallel
+  `no-restricted-imports` layer blocks the same things by import *string*. The duplication is
+  deliberate: `boundaries` only sees dependencies it can resolve, so a broken resolver or an
+  unexpected file location would silently switch it off. For the same reason
+  `flag-as-external.unresolvableAlias` is `false` — an alias that stops resolving turns the lint
+  red instead of quietly passing.
+- `npm run lint:fsd` (`scripts/check-fsd.mjs`) — structure ESLint can't see: a slice with no
+  `index.ts`, an invented segment name. Runs first inside `npm run lint`.
+
+When adding code, follow the rules rather than the linter: the checks catch mistakes, they don't
+define the architecture.
 
 ## Rule: simplest readable code that does the job
 

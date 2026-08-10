@@ -16,15 +16,12 @@ export interface UpstreamsState {
  *
  * Стартуем со снимка карт, а живой ответ подтягиваем фоном: эндпоинт отвечает от секунды
  * до полутора десятков, а на нём завязано вообще всё — без карт не построить ни адрес
- * карточки, ни адреса фотографий. `initialDataUpdatedAt: 0` помечает снимок устаревшим
- * сразу, чтобы фоновый запрос состоялся; со `staleTime: Infinity` он бы не состоялся
- * никогда — «устаревший в нулевой момент» плюс бесконечная свежесть даёт свежие данные,
- * и приложение навсегда осталось бы на снимке.
+ * карточки, ни адреса фотографий.
  */
 export function useUpstreams(): UpstreamsState {
   const { data, isError } = useQuery({
     queryKey: cdnKeys.upstreams(),
-    queryFn: ({ signal }) => getUpstreams(signal),
+    queryFn: () => getUpstreams(),
     initialData: UPSTREAMS_SNAPSHOT,
     initialDataUpdatedAt: 0,
     staleTime: UPSTREAMS_STALE_TIME,
@@ -33,8 +30,6 @@ export function useUpstreams(): UpstreamsState {
 
   return {
     routeMaps: data.recommend,
-    // Ошибка сама по себе ничего не значит: живые карты могли доехать раньше, а упасть —
-    // фоновое обновление. Признак снимка — именно ошибка при данных, которые остались снимком.
     isSnapshot: isError && data === UPSTREAMS_SNAPSHOT,
   }
 }

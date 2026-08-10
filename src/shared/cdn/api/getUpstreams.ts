@@ -4,18 +4,7 @@ import type { UpstreamsResponse } from '../model/types'
 
 /**
  * Карты маршрутов CDN.
- *
- * Своим таймаутом ограничиваем и медленный ответ, а не только недоступность: сетевого
- * таймаута браузера тут ждать незачем, снимок карт отдаётся мгновенно (см. `useUpstreams`).
- *
- * Сбой пробрасывается наверх, а не подменяется снимком: иначе запрос никогда не «падает»,
- * а значит не работают ни ретраи, ни признак того, что адреса собраны из снимка.
  */
-export async function getUpstreams(signal?: AbortSignal): Promise<UpstreamsResponse> {
-  const timeout = AbortSignal.timeout(UPSTREAMS_TIMEOUT)
-
-  return fetchJson<UpstreamsResponse>(
-    UPSTREAMS_ENDPOINT,
-    signal ? AbortSignal.any([signal, timeout]) : timeout,
-  )
+export async function getUpstreams(): Promise<UpstreamsResponse> {
+  return fetchJson<UpstreamsResponse>(UPSTREAMS_ENDPOINT, AbortSignal.timeout(UPSTREAMS_TIMEOUT))
 }

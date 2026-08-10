@@ -33,6 +33,7 @@ import {
   TITLE_SX,
 } from '../config'
 import { usePhotoSelection } from '../model/usePhotoSelection'
+import { CancelDownloadButton } from './CancelDownloadButton'
 import { DownloadButton } from './DownloadButton'
 import { MediaAlerts } from './MediaAlerts'
 import { PhotoGrid } from './PhotoGrid'
@@ -103,6 +104,11 @@ export function ProductMediaModal({
     startVideoDownload({ nm: product.id, playlistUrl: video.playlistUrl })
   }, [product, video, startVideoDownload])
 
+  const handleCancelDownload = useCallback(() => {
+    cancelPhotosDownload()
+    cancelVideoDownload()
+  }, [cancelPhotosDownload, cancelVideoDownload])
+
   const handleRetryVideo = useCallback(() => {
     void refetchVideo()
   }, [refetchVideo])
@@ -135,6 +141,10 @@ export function ProductMediaModal({
 
   const isLoading = !cardError && isCardPending
   const isEmpty = !isLoading && !cardError && photos.length === 0
+  const isDownloading = photosDownload.isPending || videoDownload.isPending
+  const downloadProgress = photosDownload.isPending
+    ? photosDownload.progress
+    : videoDownload.progress
 
   return (
     <Dialog open onClose={handleClose} fullWidth maxWidth="md">
@@ -184,30 +194,27 @@ export function ProductMediaModal({
         </Stack>
 
         <Stack direction="row" sx={BUTTONS_SX}>
-          <DownloadButton
-            variant="outlined"
-            label={video ? `Скачать видео ${video.quality}` : 'Скачать видео'}
-            busyLabel="Читаем плейлист"
-            cancelLabel="Отменить видео"
-            disabled={!video}
-            isBusy={isVideoProbing || videoDownload.isPending}
-            isDownloading={videoDownload.isPending}
-            progress={videoDownload.progress}
-            onStart={handleDownloadVideo}
-            onCancel={cancelVideoDownload}
-          />
+          {isDownloading ? (
+            <CancelDownloadButton progress={downloadProgress} onCancel={handleCancelDownload} />
+          ) : (
+            <>
+              <DownloadButton
+                variant="outlined"
+                label={video ? `Скачать видео ${video.quality}` : 'Скачать видео'}
+                busyLabel="Читаем фрагменты"
+                disabled={!video}
+                isBusy={isVideoProbing}
+                onStart={handleDownloadVideo}
+              />
 
-          <DownloadButton
-            variant="contained"
-            label="Скачать фото"
-            cancelLabel="Отменить фото"
-            disabled={selection.selected.size === 0}
-            isBusy={photosDownload.isPending}
-            isDownloading={photosDownload.isPending}
-            progress={photosDownload.progress}
-            onStart={handleDownloadPhotos}
-            onCancel={cancelPhotosDownload}
-          />
+              <DownloadButton
+                variant="contained"
+                label="Скачать фото"
+                disabled={selection.selected.size === 0}
+                onStart={handleDownloadPhotos}
+              />
+            </>
+          )}
         </Stack>
       </DialogActions>
     </Dialog>
