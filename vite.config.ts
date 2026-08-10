@@ -5,6 +5,22 @@ import react from '@vitejs/plugin-react'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  server: {
+    proxy: {
+      // Карточка закрыта WAF и не отдаёт CORS-заголовков, поэтому ходим через прокси.
+      // Медиа (basket-*, videonme-*) и upstreams отдаются с `Access-Control-Allow-Origin: *`
+      // и запрашиваются напрямую — проксировать их не нужно.
+      '/wb-internal': {
+        target: 'https://www.wildberries.ru',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/wb-internal/, '/__internal'),
+        headers: {
+          Referer: 'https://www.wildberries.ru/',
+          Origin: 'https://www.wildberries.ru',
+        },
+      },
+    },
+  },
   resolve: {
     alias: {
       '@app': fileURLToPath(new URL('./src/app', import.meta.url)),

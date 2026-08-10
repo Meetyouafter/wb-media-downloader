@@ -22,6 +22,8 @@ const config: Config = {
           module: 'commonjs',
           moduleResolution: 'node',
           resolveJsonModule: true,
+          target: 'es2023',
+          lib: ['ES2023', 'DOM'],
           verbatimModuleSyntax: false,
           jsx: 'react-jsx',
           types: ['jest', 'node', '@testing-library/jest-dom', 'vite/client'],
