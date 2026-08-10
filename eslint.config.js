@@ -3,7 +3,10 @@ import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import jsxA11y from 'eslint-plugin-jsx-a11y'
+import boundaries from 'eslint-plugin-boundaries'
 import tseslint from 'typescript-eslint'
+
+const fsdLayers = ['app', 'pages', 'widgets', 'features', 'entities', 'shared']
 
 export default tseslint.config(
   { ignores: ['dist', 'coverage'] },
@@ -17,6 +20,7 @@ export default tseslint.config(
       jsxA11y.flatConfigs.recommended,
     ],
     files: ['**/*.{ts,tsx}'],
+    plugins: { boundaries },
     languageOptions: {
       ecmaVersion: 2023,
       globals: globals.browser,
@@ -25,8 +29,27 @@ export default tseslint.config(
         tsconfigRootDir: import.meta.dirname,
       },
     },
+    settings: {
+      'import/resolver': {
+        typescript: true,
+      },
+      'boundaries/elements': fsdLayers.map((type) => ({
+        type,
+        pattern: `src/${type}/**/*`,
+      })),
+    },
     rules: {
       '@typescript-eslint/consistent-type-imports': 'error',
+      'boundaries/dependencies': [
+        'error',
+        {
+          default: 'disallow',
+          policies: fsdLayers.map((type, index) => ({
+            from: { element: { type } },
+            allow: { to: { element: { types: { anyOf: fsdLayers.slice(index) } } } },
+          })),
+        },
+      ],
     },
   },
   {
