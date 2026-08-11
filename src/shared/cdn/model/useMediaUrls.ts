@@ -1,12 +1,12 @@
 import { useMemo } from 'react'
 import { collectRanges } from '../lib/resolveHost'
 import { productCardUrl, productImageUrl, productVideoUrl } from '../lib/productMediaUrl'
-import type { ImageSize, VideoQuality } from './types'
+import type { Size, VideoQuality } from './types'
 import { useUpstreams } from './useUpstreams'
 
 export interface MediaUrlBuilders {
   cardUrl: (nm: number) => string
-  imageUrl: (nm: number, index: number, size: ImageSize) => string
+  imageUrl: (nm: number, index: number, size: Size) => string
   videoUrl: (nm: number, quality: VideoQuality, name: string) => string
 }
 

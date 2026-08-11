@@ -1,6 +1,5 @@
 import { Button, Stack, TextField } from '@mui/material'
 import type { SubmitEvent } from 'react'
-import { FORM_SX } from '../config'
 import type { UseArticleInputResult } from '../model/useArticleInput'
 
 interface ProductLookupFormProps {
@@ -26,7 +25,7 @@ export function ProductLookupForm({ input, onSubmit }: ProductLookupFormProps) {
       component="form"
       onSubmit={handleSubmit}
       spacing={2}
-      sx={FORM_SX}
+      sx={{ width: '100%', maxWidth: 360 }}
     >
       <TextField
         label="Артикул товара"

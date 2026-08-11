@@ -1,13 +1,12 @@
 import { skipToken, useQuery } from '@tanstack/react-query'
-import { useMediaUrls } from '@shared/cdn'
 import { urlExists } from '@shared/api'
-import { PLAYLIST_NAME } from '../config'
 import { findProductVideo } from '../lib/findProductVideo'
 import { productKeys } from './queryKeys'
 import { useProductCard } from './useProductCard'
+import { useVideoPlaylistUrl } from './useVideoPlaylistUrl'
 
 export function useProductVideo(nm: number | null) {
-  const { builders } = useMediaUrls()
+  const playlistUrl = useVideoPlaylistUrl()
   const { data: product } = useProductCard(nm)
   const canQuery = nm !== null && product?.hasVideo === true
 
@@ -16,7 +15,7 @@ export function useProductVideo(nm: number | null) {
     queryFn: canQuery
       ? ({ signal }) =>
           findProductVideo(
-            (quality) => builders.videoUrl(nm, quality, PLAYLIST_NAME),
+            (quality) => playlistUrl(nm, quality),
             (url) => urlExists(url, signal),
           )
       : skipToken,

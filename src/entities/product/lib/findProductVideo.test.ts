@@ -9,16 +9,16 @@ const cdnWith = (available: VideoQuality[]) =>
 
 describe('findProductVideo', () => {
   it('берёт максимальное доступное качество', async () => {
-    const exists = cdnWith([VideoQuality.P1080, VideoQuality.P720])
+    const exists = cdnWith([VideoQuality.Big, VideoQuality.Hq])
 
     await expect(findProductVideo(buildUrl, exists)).resolves.toEqual({
       playlistUrl: 'https://cdn.test/hls/1080p/index.m3u8',
-      quality: VideoQuality.P1080,
+      quality: VideoQuality.Big,
     })
   })
 
   it('останавливается на первом попадании, не перебирая остальные', async () => {
-    const exists = cdnWith([VideoQuality.P1440])
+    const exists = cdnWith([VideoQuality.Large])
 
     await findProductVideo(buildUrl, exists)
 

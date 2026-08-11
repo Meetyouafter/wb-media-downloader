@@ -34,20 +34,18 @@ export interface UpstreamsResponse {
   recommend: UpstreamsRouteMaps
 }
 
-/**
- * Размеры изображений в путях CDN — только те, что использует приложение:
- */
-export enum ImageSize {
-  Preview = 'c246x328',
-  Full = 'big',
+/** Размеры изображений в путях CDN, от меньшего к большему. `hq` есть не у всех — см. README. */
+export enum Size {
+  Small = 'tm',
+  Medium = 'c246x328',
+  Large = 'c516x688',
+  Big = 'big',
+  Hq = 'hq',
 }
 
-/**
- * Качества видео в путях CDN. Имена — от значений: `Hq` для `720p` читалось бы
- * как «высокое качество», хотя это худшее из трёх.
- */
+/** Качества видео в путях CDN. Порядок «лучше → хуже» из имён не читается: он в `VIDEO_QUALITY_ORDER`. */
 export enum VideoQuality {
-  P1440 = '1440p',
-  P1080 = '1080p',
-  P720 = '720p',
+  Large = '1440p',
+  Big = '1080p',
+  Hq = '720p',
 }

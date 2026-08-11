@@ -1,13 +1,14 @@
-import { Button, CircularProgress } from '@mui/material'
+import { Button, CircularProgress, Tooltip } from '@mui/material'
+import type { MouseEventHandler } from 'react'
 
 interface DownloadButtonProps {
   label: string
-  /** Чем подписать кнопку, пока идёт подготовка к скачиванию — например, чтение плейлиста. */
   busyLabel?: string
   variant: 'contained' | 'outlined'
   disabled?: boolean
   isBusy?: boolean
-  onStart: () => void
+  disabledHint?: string
+  onStart: MouseEventHandler<HTMLButtonElement>
 }
 
 export function DownloadButton({
@@ -16,9 +17,10 @@ export function DownloadButton({
   variant,
   disabled = false,
   isBusy = false,
+  disabledHint,
   onStart,
 }: DownloadButtonProps) {
-  return (
+  const button = (
     <Button
       variant={variant}
       onClick={onStart}
@@ -27,5 +29,15 @@ export function DownloadButton({
     >
       {isBusy ? (busyLabel ?? label) : label}
     </Button>
+  )
+
+  if (!disabled || disabledHint === undefined) {
+    return button
+  }
+
+  return (
+    <Tooltip title={disabledHint}>
+      <span>{button}</span>
+    </Tooltip>
   )
 }

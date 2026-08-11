@@ -8,9 +8,6 @@ export interface ProductVideo {
 
 /**
  * Ищет плейлист видео карточки, перебирая качества сверху вниз.
- *
- *
- * Перебор последовательный: на первом попадании выходим, остальные запросы не нужны.
  */
 export async function findProductVideo(
   buildUrl: (quality: VideoQuality) => string,

@@ -11,33 +11,24 @@ import {
   Typography,
 } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
-import { useCallback, useMemo } from 'react'
-import {
-  ProductNotFoundError,
-  useCancelProductQueries,
-  useProductCard,
-  useProductVideo,
-} from '@entities/product'
-import { useDownloadPhotosZip } from '@features/download-photos-zip'
-import { useDownloadVideoMp4 } from '@features/download-video-mp4'
-import { ImageSize, useMediaUrls } from '@shared/cdn'
-import {
-  ACTIONS_SX,
-  BUTTONS_SX,
-  CLOSE_BUTTON_SX,
-  CONTENT_SX,
-  LOADER_SX,
-  NOT_FOUND_SX,
-  NOT_FOUND_TEXT_SX,
-  SELECTION_SX,
-  TITLE_SX,
-} from '../config'
-import { usePhotoSelection } from '../model/usePhotoSelection'
+import { SIZE_OPTIONS, VIDEO_QUALITY_OPTIONS } from '../config'
+import { useProductMedia } from '../model/useProductMedia'
 import { CancelDownloadButton } from './CancelDownloadButton'
-import { DownloadButton } from './DownloadButton'
 import { MediaAlerts } from './MediaAlerts'
+import { QualityMenuButton } from './QualityMenuButton'
 import { PhotoGrid } from './PhotoGrid'
-import type { Photo } from './PhotoGrid'
+
+function videoHint(isSearching: boolean, probeError: Error | null): string | undefined {
+  if (isSearching) {
+    return undefined
+  }
+
+  if (probeError) {
+    return 'Видео не удалось проверить'
+  }
+
+  return 'У этой карточки нет видео'
+}
 
 interface ProductMediaModalProps {
   /** Артикул открытой карточки; `null` — модалка закрыта. */
@@ -51,86 +42,31 @@ export function ProductMediaModal({
   onClose,
   onPickAnotherArticle,
 }: ProductMediaModalProps) {
-  const { builders, isSnapshot } = useMediaUrls()
-  const { data: product, isPending: isCardPending, error: cardError } = useProductCard(article)
-  const {
-    data: video,
-    isFetching: isVideoProbing,
-    error: videoProbeError,
-    refetch: refetchVideo,
-  } = useProductVideo(article)
-  const cancelProductQueries = useCancelProductQueries()
+  const media = useProductMedia({ article, onClose, onPickAnotherArticle })
 
-  const photos = useMemo<Photo[]>(() => {
-    if (!product) {
-      return []
-    }
-
-    return product.photoIndexes.map((index) => ({
-      index,
-      previewUrl: builders.imageUrl(product.id, index, ImageSize.Preview),
-    }))
-  }, [product, builders])
-
-  const selection = usePhotoSelection(product?.id, product?.photoIndexes)
-  const photosDownload = useDownloadPhotosZip()
-  const videoDownload = useDownloadVideoMp4()
-
-  const { cancel: cancelPhotosDownload, start: startPhotosDownload } = photosDownload
-  const { cancel: cancelVideoDownload, start: startVideoDownload } = videoDownload
-
-  const handleClose = useCallback(() => {
-    cancelPhotosDownload()
-    cancelVideoDownload()
-    cancelProductQueries()
-    onClose()
-  }, [cancelPhotosDownload, cancelVideoDownload, cancelProductQueries, onClose])
-
-  const handleDownloadPhotos = useCallback(() => {
-    if (!product) {
-      return
-    }
-
-    const indexes = product.photoIndexes.filter((index) => selection.selected.has(index))
-
-    startPhotosDownload({ nm: product.id, indexes })
-  }, [product, selection.selected, startPhotosDownload])
-
-  const handleDownloadVideo = useCallback(() => {
-    if (!product || !video) {
-      return
-    }
-
-    startVideoDownload({ nm: product.id, playlistUrl: video.playlistUrl })
-  }, [product, video, startVideoDownload])
-
-  const handleCancelDownload = useCallback(() => {
-    cancelPhotosDownload()
-    cancelVideoDownload()
-  }, [cancelPhotosDownload, cancelVideoDownload])
-
-  const handleRetryVideo = useCallback(() => {
-    void refetchVideo()
-  }, [refetchVideo])
-
-  const handlePickAnother = useCallback(() => {
-    cancelProductQueries()
-    onPickAnotherArticle()
-  }, [cancelProductQueries, onPickAnotherArticle])
-
-  if (article === null) {
+  if (!media) {
     return null
   }
 
-  const notFound = cardError instanceof ProductNotFoundError ? cardError : null
+  const { photos, selection } = media
 
-  if (notFound) {
+  if (media.notFoundMessage !== null) {
     return (
-      <Dialog open onClose={handleClose} fullWidth maxWidth="sm">
+      <Dialog open onClose={media.close} fullWidth maxWidth="sm">
         <DialogContent>
-          <Stack sx={NOT_FOUND_SX}>
-            <Typography sx={NOT_FOUND_TEXT_SX}>{notFound.message}</Typography>
-            <Button variant="contained" onClick={handlePickAnother}>
+          <Stack sx={{ alignItems: 'center', gap: 2, py: 2 }}>
+            <Typography
+              sx={{
+                minHeight: 80,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                textAlign: 'center',
+              }}
+            >
+              {media.notFoundMessage}
+            </Typography>
+            <Button variant="contained" onClick={media.pickAnother}>
               Выбрать другой артикул
             </Button>
           </Stack>
@@ -139,40 +75,39 @@ export function ProductMediaModal({
     )
   }
 
-  const isLoading = !cardError && isCardPending
-  const isEmpty = !isLoading && !cardError && photos.length === 0
-  const isDownloading = photosDownload.isPending || videoDownload.isPending
-  const downloadProgress = photosDownload.isPending
-    ? photosDownload.progress
-    : videoDownload.progress
-
   return (
-    <Dialog open onClose={handleClose} fullWidth maxWidth="md">
-      <DialogTitle sx={TITLE_SX}>
-        {product ? `${product.brand} — ${product.name}` : `Медиа карточки ${String(article)}`}
-        <IconButton aria-label="Закрыть" onClick={handleClose} sx={CLOSE_BUTTON_SX}>
+    <Dialog open onClose={media.close} fullWidth maxWidth="md">
+      <DialogTitle sx={{ position: 'relative', pr: 6 }}>
+        {media.title}
+        <IconButton
+          aria-label="Закрыть"
+          onClick={media.close}
+          sx={{ position: 'absolute', top: 8, right: 8 }}
+        >
           <CloseIcon />
         </IconButton>
       </DialogTitle>
 
-      <DialogContent dividers sx={CONTENT_SX}>
+      <DialogContent
+        dividers
+        sx={{
+          scrollbarWidth: 'thin',
+          scrollbarColor: '#fff transparent',
+          '&::-webkit-scrollbar': { width: 6 },
+          '&::-webkit-scrollbar-track': { bgcolor: 'transparent' },
+          '&::-webkit-scrollbar-thumb': { bgcolor: '#fff', borderRadius: 3 },
+        }}
+      >
         <Stack spacing={2}>
-          <MediaAlerts
-            cardError={cardError}
-            isSnapshot={isSnapshot}
-            photosError={photosDownload.error}
-            videoError={videoDownload.error}
-            videoProbeError={videoProbeError}
-            onRetryVideo={handleRetryVideo}
-          />
+          <MediaAlerts {...media.alerts} />
 
-          {isLoading && (
-            <Stack sx={LOADER_SX}>
+          {media.isLoading && (
+            <Stack sx={{ alignItems: 'center', py: 4 }}>
               <CircularProgress />
             </Stack>
           )}
 
-          {isEmpty && <Alert severity="info">У этого артикула не нашлось фотографий</Alert>}
+          {media.isEmpty && <Alert severity="info">У этого артикула не нашлось фотографий</Alert>}
 
           {photos.length > 0 && (
             <PhotoGrid photos={photos} selected={selection.selected} onToggle={selection.toggle} />
@@ -180,8 +115,8 @@ export function ProductMediaModal({
         </Stack>
       </DialogContent>
 
-      <DialogActions sx={ACTIONS_SX}>
-        <Stack direction="row" sx={SELECTION_SX}>
+      <DialogActions sx={{ justifyContent: 'space-between' }}>
+        <Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}>
           <Button
             onClick={selection.isAllSelected ? selection.clear : selection.selectAll}
             disabled={photos.length === 0}
@@ -193,25 +128,34 @@ export function ProductMediaModal({
           </Typography>
         </Stack>
 
-        <Stack direction="row" sx={BUTTONS_SX}>
-          {isDownloading ? (
-            <CancelDownloadButton progress={downloadProgress} onCancel={handleCancelDownload} />
+        <Stack direction="row" sx={{ gap: 1 }}>
+          {media.isDownloading ? (
+            <CancelDownloadButton
+              progress={media.downloadProgress}
+              onCancel={media.cancelDownload}
+            />
           ) : (
             <>
-              <DownloadButton
+              <QualityMenuButton
                 variant="outlined"
-                label={video ? `Скачать видео ${video.quality}` : 'Скачать видео'}
-                busyLabel="Читаем фрагменты"
-                disabled={!video}
-                isBusy={isVideoProbing}
-                onStart={handleDownloadVideo}
+                label="Скачать видео"
+                busyLabel="Ищем видео"
+                disabled={!media.hasVideo}
+                isBusy={media.isVideoProbing}
+                disabledHint={videoHint(
+                  media.isLoading || media.isVideoProbing,
+                  media.alerts.videoProbeError,
+                )}
+                options={VIDEO_QUALITY_OPTIONS}
+                menu={media.videoMenu}
               />
 
-              <DownloadButton
+              <QualityMenuButton
                 variant="contained"
                 label="Скачать фото"
                 disabled={selection.selected.size === 0}
-                onStart={handleDownloadPhotos}
+                options={SIZE_OPTIONS}
+                menu={media.photoMenu}
               />
             </>
           )}

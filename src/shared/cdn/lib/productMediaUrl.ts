@@ -6,7 +6,7 @@ import {
   VIDEO_PART_DIVISOR,
   VIDEO_VOL_MODULO,
 } from '../config'
-import type { HostRange, ImageSize, VideoQuality } from '../model/types'
+import type { HostRange, Size, VideoQuality } from '../model/types'
 import { resolveHost } from './resolveHost'
 
 /** Общий префикс всех адресов: корзина, том, часть, артикул. */
@@ -25,7 +25,7 @@ function photoLocation(nm: number, ranges: HostRange[]) {
 interface ProductImageUrlParams {
   nm: number // Артикул товара;
   ranges: HostRange[] // Диапазоны хостов;
-  size: ImageSize // Размер изображения;
+  size: Size // Размер изображения;
   index: number // Порядковый номер фотографии, начиная с 1;
 }
 

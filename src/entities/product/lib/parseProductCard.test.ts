@@ -18,6 +18,19 @@ describe('parseProductCard', () => {
     expect(() => parseProductCard({ ...CARD, media: {} })).toThrow(ProductNotFoundError)
   })
 
+  it('подставляет название вместо бренда, которого в карточке нет', () => {
+    // Так выглядит `selling` у артикула 1000 на живом CDN: только `supplier_id`.
+    const noBrand = { ...CARD, media: { photo_count: 1 }, selling: { supplier_id: 328 } }
+
+    expect(parseProductCard(noBrand)).toMatchObject({ brand: 'Товар', name: 'Товар' })
+  })
+
+  it('падает с указанием поля, если бренд в карточке есть, но не строка', () => {
+    const brokenBrand = { ...CARD, media: { photo_count: 1 }, selling: { brand_name: 42 } }
+
+    expect(() => parseProductCard(brokenBrand)).toThrow('brand_name')
+  })
+
   it('оставляет карточку без фотографий, если в ней есть видео', () => {
     const videoOnly = { ...CARD, media: { has_video: true } }
 

@@ -1,4 +1,6 @@
+import type { VideoQuality } from '@shared/cdn'
+
 export interface DownloadVideoVariables {
   nm: number
-  playlistUrl: string
+  quality: VideoQuality
 }

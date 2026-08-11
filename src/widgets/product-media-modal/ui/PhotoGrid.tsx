@@ -1,6 +1,5 @@
 import { Box, Checkbox } from '@mui/material'
 import { memo } from 'react'
-import { CHECKBOX_SX, GRID_SX, IMAGE_SX, TILE_SX } from '../config'
 
 export interface Photo {
   index: number
@@ -17,14 +16,20 @@ const PhotoTile = memo(function PhotoTile({ photo, isSelected, onToggle }: Photo
   const label = `Фотография ${String(photo.index)}`
 
   return (
-    <Box component="label" sx={TILE_SX}>
+    <Box component="label" sx={{ position: 'relative', display: 'block', cursor: 'pointer' }}>
       <Box
         component="img"
         src={photo.previewUrl}
         alt={label}
         loading="lazy"
         decoding="async"
-        sx={IMAGE_SX}
+        sx={{
+          display: 'block',
+          width: '100%',
+          aspectRatio: '3 / 4',
+          objectFit: 'cover',
+          borderRadius: 1,
+        }}
       />
       <Checkbox
         checked={isSelected}
@@ -33,7 +38,16 @@ const PhotoTile = memo(function PhotoTile({ photo, isSelected, onToggle }: Photo
         }}
         disableRipple
         slotProps={{ input: { 'aria-label': label } }}
-        sx={CHECKBOX_SX}
+        sx={{
+          position: 'absolute',
+          top: '6px',
+          left: '6px',
+          p: 0,
+          bgcolor: 'transparent',
+          '&:hover': { bgcolor: 'transparent' },
+          color: '#fff',
+          filter: 'drop-shadow(0 1px 2px rgb(0 0 0 / 50%))',
+        }}
       />
     </Box>
   )
@@ -47,7 +61,9 @@ interface PhotoGridProps {
 
 export function PhotoGrid({ photos, selected, onToggle }: PhotoGridProps) {
   return (
-    <Box sx={GRID_SX}>
+    <Box
+      sx={{ display: 'grid', gap: 1, gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))' }}
+    >
       {photos.map((photo) => (
         <PhotoTile
           key={photo.index}

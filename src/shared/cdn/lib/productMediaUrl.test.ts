@@ -1,5 +1,5 @@
 import type { HostRange } from '../model/types'
-import { ImageSize, VideoQuality } from '../model/types'
+import { Size, VideoQuality } from '../model/types'
 import { productImageUrl, productVideoUrl } from './productMediaUrl'
 
 const NM = 604174866
@@ -16,20 +16,20 @@ const videoRanges: HostRange[] = [
 
 describe('productImageUrl', () => {
   it('строит ссылку с томом nm/1e5 и частью nm/1e3', () => {
-    expect(productImageUrl({ nm: NM, ranges: imageRanges, size: ImageSize.Full, index: 1 })).toBe(
+    expect(productImageUrl({ nm: NM, ranges: imageRanges, size: Size.Big, index: 1 })).toBe(
       'https://content-02.wbcontent.net/vol6041/part604174/604174866/images/big/1.webp',
     )
   })
 
   it('выбирает хост по диапазону тома, а не первый попавшийся', () => {
-    expect(productImageUrl({ nm: 12345678, ranges: imageRanges, size: ImageSize.Preview, index: 3 })).toBe(
+    expect(productImageUrl({ nm: 12345678, ranges: imageRanges, size: Size.Medium, index: 3 })).toBe(
       'https://content-01.wbcontent.net/vol123/part12345/12345678/images/c246x328/3.webp',
     )
   })
 
   it('падает с понятной ошибкой, если диапазон не покрывает том', () => {
     expect(() =>
-      productImageUrl({ nm: 99999999999, ranges: imageRanges, size: ImageSize.Full, index: 1 }),
+      productImageUrl({ nm: 99999999999, ranges: imageRanges, size: Size.Big, index: 1 }),
     ).toThrow('Не найден CDN-хост')
   })
 })
@@ -40,7 +40,7 @@ describe('productVideoUrl', () => {
       productVideoUrl({
         nm: NM,
         ranges: videoRanges,
-        quality: VideoQuality.P1440,
+        quality: VideoQuality.Large,
         name: 'index.m3u8',
       }),
     ).toBe(
@@ -52,13 +52,13 @@ describe('productVideoUrl', () => {
     const videoUrl = productVideoUrl({
       nm: NM,
       ranges: videoRanges,
-      quality: VideoQuality.P720,
+      quality: VideoQuality.Hq,
       name: 'index.m3u8',
     })
     const imageUrl = productImageUrl({
       nm: NM,
       ranges: imageRanges,
-      size: ImageSize.Full,
+      size: Size.Big,
       index: 1,
     })
 

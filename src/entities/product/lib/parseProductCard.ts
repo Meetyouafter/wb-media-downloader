@@ -50,6 +50,23 @@ function optionalCount(source: Record<string, unknown>, field: string): number {
 }
 
 /**
+ * Бренд карточки, если он в ней есть.
+ *
+ * Есть не всегда: у части карточек в `selling` лежит только `supplier_id` — проверено на
+ * живом CDN, артикул 1000. Само `selling` при этом на месте, поэтому пустой бренд — обычный
+ * случай, а не разъехавшаяся схема.
+ */
+function optionalBrand(response: Record<string, unknown>): string | null {
+  const selling = response.selling
+
+  if (!isRecord(selling) || selling.brand_name === undefined) {
+    return null
+  }
+
+  return requireField(selling, 'brand_name', 'строка', isString)
+}
+
+/**
  * Разбирает `card.json` с CDN в доменную модель.
  */
 export function parseProductCard(response: unknown): Product {
@@ -58,7 +75,6 @@ export function parseProductCard(response: unknown): Product {
   }
 
   const media = requireField(response, 'media', 'объект', isRecord)
-  const selling = requireField(response, 'selling', 'объект', isRecord)
   const photoCount = optionalCount(media, 'photo_count')
   const id = requireField(response, 'nm_id', 'число', isNumber)
   const hasVideo = media.has_video === true
@@ -67,10 +83,13 @@ export function parseProductCard(response: unknown): Product {
     throw new ProductNotFoundError(id)
   }
 
+  const name = requireField(response, 'imt_name', 'строка', isString)
+
   return {
     id,
-    name: requireField(response, 'imt_name', 'строка', isString),
-    brand: requireField(selling, 'brand_name', 'строка', isString),
+    name,
+    // Карточка без бренда подписывается одним названием — см. `productTitle`.
+    brand: optionalBrand(response) ?? name,
     photoIndexes: Array.from({ length: photoCount }, (_, index) => index + 1),
     hasVideo,
   }
